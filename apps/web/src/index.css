@@ -1,0 +1,4 @@
+/* Skip Preflight to keep the browser's default styles. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);

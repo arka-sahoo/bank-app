@@ -1,0 +1,3 @@
+{
+  "ignorePatterns": ["**/dist/**", "apps/api/src/generated/**", "package-lock.json"]
+}

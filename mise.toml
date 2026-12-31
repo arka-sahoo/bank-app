@@ -1,0 +1,56 @@
+[tools]
+node = "24.23.0"
+
+[tasks.setup]
+run = [
+  "npm install",
+  "if [ ! -f apps/api/.env ]; then cp apps/api/.env.example apps/api/.env; fi",
+  "mise run db:generate",
+]
+
+[tasks.dev]
+depends = ["dev:web", "dev:api"]
+
+[tasks."dev:web"]
+run = "npm run dev --workspace @bank/web"
+
+[tasks."dev:api"]
+run = "npm run dev --workspace @bank/api"
+
+[tasks."db:up"]
+run = "docker compose up -d --wait"
+
+[tasks."db:down"]
+run = "docker compose down"
+
+[tasks."db:generate"]
+run = "npm exec --workspace @bank/api -- prisma generate"
+
+[tasks."migrate:create"]
+usage = 'arg "<name>"'
+run = 'npm exec --workspace @bank/api -- prisma migrate dev --name "$usage_name"'
+
+[tasks."migrate:up"]
+run = "npm exec --workspace @bank/api -- prisma migrate deploy"
+
+[tasks."migrate:status"]
+run = "npm exec --workspace @bank/api -- prisma migrate status"
+
+[tasks.fmt]
+run = "npm exec -- oxfmt --write ."
+
+[tasks.lint]
+run = "npm exec -- oxlint --deny-warnings ."
+
+[tasks.typecheck]
+run = "npm run typecheck --workspaces --if-present"
+
+[tasks.test]
+run = "npm run test --workspace @bank/api"
+
+[tasks.check]
+depends = ["lint", "typecheck", "test"]
+run = "npm exec -- oxfmt --check ."
+
+[tasks.build]
+run = "npm run build --workspaces --if-present"

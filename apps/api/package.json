@@ -1,0 +1,35 @@
+{
+  "name": "@bank/api",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#app/*": {
+      "types": "./src/*.ts",
+      "development": "./src/*.ts",
+      "default": "./dist/*.js"
+    }
+  },
+  "scripts": {
+    "dev": "node --conditions=development --import tsx src/server.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/server.js",
+    "typecheck": "tsc --noEmit",
+    "test": "NODE_OPTIONS=--conditions=development vitest run"
+  },
+  "dependencies": {
+    "@bank/shared": "0.0.0",
+    "@hono/node-server": "2.2.0",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "dotenv": "18.0.10",
+    "hono": "5.0.7",
+    "pino": "10.4.0",
+    "prisma": "7.10.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "pino-pretty": "13.2.0",
+    "tsx": "4.23.18",
+    "vitest": "5.1.2"
+  }
+}
