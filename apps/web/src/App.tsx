@@ -1,47 +1,118 @@
-import { useState } from "react";
-import { Box, Button, Page, Text } from "@/design-system";
-import { getHello } from "@/lib/api";
-
-type RequestState =
-  | { status: "idle" }
-  | { status: "loading" }
-  | { status: "success"; message: string }
-  | { status: "error" };
-
-const buttonLabels = {
-  idle: "Say hello",
-  loading: "Sending…",
-  success: "Say hello again",
-  error: "Try again",
-};
+import { useState, type FormEvent } from "react";
+import { Button, Page } from "@/design-system";
 
 export default function App() {
-  const [request, setRequest] = useState<RequestState>({ status: "idle" });
+  const [showPassword, setShowPassword] = useState(false);
+  const [message, setMessage] = useState("");
 
-  async function handleHello() {
-    setRequest({ status: "loading" });
-    try {
-      const { message } = await getHello();
-      setRequest({ status: "success", message });
-    } catch {
-      setRequest({ status: "error" });
-    }
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setMessage("Sign-in is not connected yet. Please try again later.");
   }
 
   return (
-    <Page>
-      <Text variant="heading">Bank App</Text>
-      <Box>
-        <Text variant="body" role="status">
-          {request.status === "idle" && "Send a greeting to the bank API."}
-          {request.status === "loading" && "Waiting for the bank API…"}
-          {request.status === "success" && request.message}
-          {request.status === "error" && "Couldn’t get a reply from the bank API."}
-        </Text>
-        <Button onClick={handleHello} disabled={request.status === "loading"}>
-          {buttonLabels[request.status]}
-        </Button>
-      </Box>
+    <Page className="login-page">
+      <header className="site-header">
+        <a className="brand" href="/" aria-label="Bank home">
+          <span className="brand-mark" aria-hidden="true">B</span>
+          <span>Bank</span>
+        </a>
+      </header>
+
+      <div className="login-main">
+        <section className="welcome-panel" aria-labelledby="welcome-title">
+          <div className="welcome-content">
+            <h1 id="welcome-title">Your next chapter starts here.</h1>
+          </div>
+          <span className="decorative-orbit orbit-one" aria-hidden="true" />
+          <span className="decorative-orbit orbit-two" aria-hidden="true" />
+        </section>
+
+        <section className="form-panel" aria-labelledby="login-title">
+          <div className="form-heading">
+            <span className="eyebrow">WELCOME BACK</span>
+            <h2 id="login-title">Sign in to your account</h2>
+            <p>Enter your details below to continue.</p>
+          </div>
+
+          <form className="login-form" onSubmit={handleSubmit}>
+            <div className="field">
+              <label htmlFor="email">Email address</label>
+              <input
+                autoComplete="email"
+                id="email"
+                name="email"
+                placeholder="you@example.com"
+                required
+                type="email"
+              />
+            </div>
+
+            <div className="field">
+              <div className="field-heading">
+                <label htmlFor="password">Password</label>
+                <Button
+                  className="text-button"
+                  onClick={() =>
+                    setMessage("Password reset is not connected yet.")
+                  }
+                  type="button"
+                >
+                  Forgot password?
+                </Button>
+              </div>
+              <div className="password-input">
+                <input
+                  autoComplete="current-password"
+                  id="password"
+                  name="password"
+                  placeholder="Enter your password"
+                  required
+                  type={showPassword ? "text" : "password"}
+                />
+                <Button
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
+                  className="password-toggle"
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  type="button"
+                >
+                  {showPassword ? "Hide" : "Show"}
+                </Button>
+              </div>
+            </div>
+
+            <label className="remember-option">
+              <input name="remember-me" type="checkbox" />
+              <span>Remember me</span>
+            </label>
+
+            <div className="form-actions">
+              <Button className="submit-button" type="submit">
+                Log in <span aria-hidden="true">→</span>
+              </Button>
+              <Button
+                className="create-account-button"
+                onClick={() =>
+                  setMessage("Account creation is not connected yet.")
+                }
+                type="button"
+              >
+                Create an account
+              </Button>
+            </div>
+            <p aria-live="polite" className="form-message" role="status">
+              {message}
+            </p>
+          </form>
+
+          <p className="security-note">
+            <span aria-hidden="true">◇</span>
+            Your information is protected with secure encryption.
+          </p>
+        </section>
+      </div>
+
     </Page>
   );
 }
