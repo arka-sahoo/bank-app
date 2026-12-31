@@ -3,6 +3,8 @@ import { requestId } from "hono/request-id";
 import { logger } from "#app/lib/logger";
 import { requestLogger } from "#app/middlewares/request-logger";
 import { hello } from "#app/routes/hello";
+import { status } from "#app/routes/status";
+import { auth } from "#app/routes/auth";
 
 export const app = new Hono();
 
@@ -10,6 +12,8 @@ app.use(requestId());
 app.use(requestLogger);
 
 app.route("/api/hello", hello);
+app.route("/api/status", status);
+app.route("/api/auth", auth);
 
 app.notFound((c) => {
   return c.json({ error: { code: "NOT_FOUND", message: "Route not found" } }, 404);
