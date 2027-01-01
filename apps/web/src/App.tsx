@@ -5,9 +5,32 @@ export default function App() {
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setMessage("Sign-in is not connected yet. Please try again later.");
+    const formData = new FormData(event.currentTarget);
+    setMessage("Signing in…");
+
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          email: formData.get("email"),
+          password: formData.get("password"),
+        }),
+      });
+
+      if (response.status === 401) {
+        setMessage("Email or password is incorrect.");
+      } else if (!response.ok) {
+        setMessage("Sign-in failed. Please try again.");
+      } else {
+        setMessage("Signed in successfully.");
+      }
+    } catch {
+      setMessage("Could not reach the API. Check that it is running.");
+    }
   }
 
   return (

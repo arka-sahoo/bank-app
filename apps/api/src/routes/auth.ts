@@ -4,7 +4,7 @@ import { z } from "zod";
 import { Prisma } from "#app/generated/prisma/client";
 import { db } from "#app/lib/db";
 import { createHash, randomBytes } from "node:crypto";
-import { setCookie } from "hono/cookie";
+import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { env } from "#app/lib/env";
 
 const registrationSchema = z.object({
@@ -114,4 +114,48 @@ auth.post("/login", async (c) => {
   return c.json({
     user: { id: user.id, email: user.email, createdAt: user.createdAt },
   });
+});
+
+auth.get("/me", async (c) => {
+  const token = getCookie(c, "bank_session");
+
+  if (!token) {
+    return c.json(
+      { error: { code: "UNAUTHORIZED", message: "Authentication required." } },
+      401,
+    );
+  }
+
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+  const session = await db.session.findUnique({
+    where: { tokenHash },
+    include: {
+      user: { select: { id: true, email: true, createdAt: true } },
+    },
+  });
+
+  if (!session || session.expiresAt <= new Date()) {
+    if (session) {
+      await db.session.delete({ where: { id: session.id } });
+    }
+    deleteCookie(c, "bank_session", { path: "/" });
+    return c.json(
+      { error: { code: "UNAUTHORIZED", message: "Authentication required." } },
+      401,
+    );
+  }
+
+  return c.json({ user: session.user });
+});
+
+auth.post("/logout", async (c) => {
+  const token = getCookie(c, "bank_session");
+
+  if (token) {
+    const tokenHash = createHash("sha256").update(token).digest("hex");
+    await db.session.deleteMany({ where: { tokenHash } });
+  }
+
+  deleteCookie(c, "bank_session", { path: "/" });
+  return c.json({ message: "Logged out." });
 });
